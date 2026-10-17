@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade & Utility Hub — Curated Web Experiences</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            bg: '#F5F5F7',
+                            card: '#FFFFFF',
+                            text: '#1D1D1F',
+                            subtext: '#86868B',
+                            blue: '#0071E3',
+                            blueHover: '#0077ED',
+                            border: 'rgba(0, 0, 0, 0.07)',
+                            darkBg: '#000000',
+                            darkSurface: '#141416',
+                            darkCard: '#1C1C1E',
+                            darkText: '#F5F5F7',
+                            darkSubtext: '#98989D',
+                            darkBorder: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    boxShadow: {
+                        'apple-sm': '0 2px 12px rgba(0, 0, 0, 0.04)',
+                        'apple-md': '0 12px 32px -4px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.03)',
+                        'apple-lg': '0 24px 48px -12px rgba(0, 0, 0, 0.12), 0 4px 16px -2px rgba(0, 0, 0, 0.05)',
+                        'apple-dark': '0 24px 48px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08)'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --card-bg: #FFFFFF;
+            --page-bg: #F5F5F7;
+            --text-primary: #1D1D1F;
+            --text-secondary: #86868B;
+        }
+
+        html.dark {
+            --glass-bg: rgba(28, 28, 30, 0.76);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-bg: #1C1C1E;
+            --page-bg: #000000;
+            --text-primary: #F5F5F7;
+            --text-secondary: #98989D;
+        }
+
+        body {
+            background-color: var(--page-bg);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .apple-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid var(--glass-border);
+        }
+
+        .apple-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.3s ease;
+            will-change: transform;
+        }
+
+        .apple-card:hover {
+            transform: translateY(-5px) scale(1.005);
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.12), 0 4px 16px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        html.dark .apple-card:hover {
+            box-shadow: 0 28px 56px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.16);
+        }
+
+        /* Image zoom inside cards */
+        .card-media-zoom {
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .apple-card:hover .card-media-zoom {
+            transform: scale(1.05);
+        }
+
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px) scale(0.992);
+            transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .view-section.active-view {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(134, 134, 139, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(134, 134, 139, 0.5);
+        }
+
+        /* Ambient background glow */
+        .ambient-orb {
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-apple-blue selection:text-white relative">
+
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="ambient-orb absolute -top-28 left-1/4 w-96 h-96 rounded-full bg-blue-400/15 dark:bg-blue-600/15"></div>
+        <div class="ambient-orb absolute top-1/3 -right-20 w-80 h-80 rounded-full bg-purple-400/10 dark:bg-indigo-500/10"></div>
+        <div class="ambient-orb absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-emerald-400/10 dark:bg-emerald-500/10"></div>
+    </div>
+
+    <header class="sticky top-0 z-40 w-full px-4 sm:px-6 lg:px-8 pt-3 pb-2">
+        <div class="max-w-6xl mx-auto">
+            <nav aria-label="Main Navigation" class="apple-glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between shadow-apple-sm">
+                <!-- Brand Identity -->
+                <button onclick="switchView('discover')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-neutral-900 to-neutral-700 dark:from-white dark:to-neutral-300 flex items-center justify-center text-white dark:text-neutral-900 shadow-sm group-hover:scale-105 transition-transform">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-apple-subtext dark:text-apple-darkSubtext block leading-none">Sudhansu</span>
+                        <span class="text-base font-bold tracking-tight text-apple-text dark:text-apple-darkText">App Suite</span>
+                    </div>
+                </button>
+
+                <!-- Center Segmented Navigation (Desktop & Tablet) -->
+                <div class="hidden md:flex items-center p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.06]" role="tablist">
+                    <button
+                        data-nav="discover"
+                        onclick="switchView('discover')"
+                        class="nav-pill px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2"
+                    >
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Discover</span>
+                    </button>
+                    <button
+                        data-nav="games"
+                        onclick="switchView('games')"
+                        class="nav-pill px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2"
+                    >
+                        <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                        <span>Games &amp; Wellness</span>
+                    </button>
+                    <button
+                        data-nav="utilities"
+                        onclick="switchView('utilities')"
+                        class="nav-pill px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2"
+                    >
+                        <i data-lucide="cpu" class="w-4 h-4"></i>
+                        <span>Utilities</span>
+                    </button>
+                </div>
+
+                <!-- Right Actions: Spotlight Search & Theme Toggle -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <button
+                        onclick="openSpotlight()"
+                        class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-apple-subtext dark:text-apple-darkSubtext text-xs sm:text-sm font-medium transition-colors"
+                        title="Search applications (Press / or ⌘K)"
+                    >
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Search apps...</span>
+                        <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-white/80 dark:bg-black/50 text-apple-text dark:text-apple-darkText rounded border border-black/10 dark:border-white/10">⌘K</kbd>
+                    </button>
+
+                    <button
+                        id="themeToggleBtn"
+                        onclick="toggleTheme()"
+                        aria-label="Toggle color theme"
+                        class="p-2 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-apple-text dark:text-apple-darkText transition-colors"
+                        title="Switch Appearance"
+                    >
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+
+        <!-- ==========================================
+             VIEW 1: DISCOVER PAGE (HOME / LANDING VIEW)
+             ========================================== -->
+        <section id="view-discover" class="view-section active-view" aria-labelledby="discover-heading">
+            <!-- Editorial Date & Welcome Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <p id="currentDateLabel" class="text-xs font-semibold uppercase tracking-widest text-apple-blue mb-1.5">TODAY'S SHOWCASE</p>
+                    <h1 id="discover-heading" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-apple-text dark:text-apple-darkText leading-[1.08]">
+                        Discover.
+                    </h1>
+                </div>
+                <p class="text-sm sm:text-base text-apple-subtext dark:text-apple-darkSubtext max-w-md md:text-right">
+                    A curated collection of precision utilities, mindful exercises, and classic strategy games engineered for the modern web.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" id="discover-featured-bento">
+                <!-- Populated dynamically via JS using the unified Bento showcase card style -->
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 2: GAMES & WELLNESS PAGE
+             ========================================== -->
+        <section id="view-games" class="view-section" aria-labelledby="games-heading">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>MIND, PLAY &amp; RESTORATION</span>
+                    </div>
+                    <h1 id="games-heading" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-apple-text dark:text-apple-darkText leading-[1.08]">
+                        Games &amp; Wellness.
+                    </h1>
+                </div>
+                <p class="text-sm sm:text-base text-apple-subtext dark:text-apple-darkSubtext max-w-md md:text-right">
+                    Interactive experiences crafted to challenge cognitive agility and bring moments of calm focus to your day.
+                </p>
+            </div>
+
+            <!-- Games & Wellness Editorial Highlight Banner -->
+            <div class="apple-card rounded-3xl p-6 sm:p-8 mb-8 bg-gradient-to-r from-indigo-600/5 via-purple-600/5 to-emerald-500/5 border border-indigo-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                        <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold">Balanced Cognitive Suite</h2>
+                        <p class="text-xs sm:text-sm text-apple-subtext dark:text-apple-darkSubtext">
+                            Alternate between deep tactical focus in Chess &amp; Maze and guided respiratory recovery.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Zero Ads • Instant Play</span>
+                </div>
+            </div>
+
+            <!-- Games & Wellness Cards Grid -->
+            <div id="games-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 3: UTILITIES PAGE
+             ========================================== -->
+        <section id="view-utilities" class="view-section" aria-labelledby="utilities-heading">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-1.5">
+                        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                        <span>PRECISION WORKFLOW TOOLS</span>
+                    </div>
+                    <h1 id="utilities-heading" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-apple-text dark:text-apple-darkText leading-[1.08]">
+                        Utilities.
+                    </h1>
+                </div>
+                <p class="text-sm sm:text-base text-apple-subtext dark:text-apple-darkSubtext max-w-md md:text-right">
+                    Fast, distraction-free calculators and developer micro-tools designed for instant answers and effortless accuracy.
+                </p>
+            </div>
+
+            <!-- Utilities Highlight Banner -->
+            <div class="apple-card rounded-3xl p-6 sm:p-8 mb-8 bg-gradient-to-r from-blue-600/5 via-sky-500/5 to-amber-500/5 border border-blue-500/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-apple-blue text-white flex items-center justify-center shrink-0 shadow-md">
+                        <i data-lucide="calculator" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold">Client-Side Speed &amp; Privacy</h2>
+                        <p class="text-xs sm:text-sm text-apple-subtext dark:text-apple-darkSubtext">
+                            All calculations and script transformations run locally in your browser with zero latency.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-blue-500/10 text-apple-blue">100% Browser Native</span>
+                </div>
+            </div>
+
+            <!-- Utilities Cards Grid -->
+            <div id="utilities-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <div id="spotlightModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 px-4">
+        <!-- Backdrop -->
+        <div onclick="closeSpotlight()" class="fixed inset-0 bg-black/40 dark:bg-black/65 backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Modal Dialog -->
+        <div class="apple-card relative z-10 w-full max-w-xl rounded-3xl shadow-apple-lg overflow-hidden border border-black/10 dark:border-white/15">
+            <div class="flex items-center px-4 sm:px-5">
+                <i data-lucide="search" class="w-5 h-5 text-apple-subtext mr-3 shrink-0"></i>
+                <input
+                    id="spotlightInput"
+                    type="text"
+                    placeholder="Search apps by name, category, or capability..."
+                    class="w-full py-4 bg-transparent text-sm sm:text-base text-apple-text dark:text-apple-darkText placeholder-apple-subtext focus:outline-none"
+                    oninput="handleSpotlightSearch(this.value)"
+                >
+            </div>
+            <div id="spotlightResults" class="hidden max-h-80 overflow-y-auto p-3 border-t border-black/[0.06] dark:border-white/[0.08] divide-y divide-black/[0.04] dark:divide-white/[0.05]">
+                <!-- Populated via JS only when the user types -->
+            </div>
+        </div>
+    </div>
+
+    <div id="appSheetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div onclick="closeAppSheet()" class="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-md transition-opacity"></div>
+
+        <div id="appSheetContent" class="apple-card relative z-10 w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-apple-lg overflow-y-auto border border-black/10 dark:border-white/15">
+            <!-- Populated dynamically via JS when user inspects an app -->
+        </div>
+    </div>
+
+    <div id="toastNotification" class="fixed bottom-8 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+        <div class="apple-glass px-4 py-2.5 rounded-2xl shadow-apple-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium text-apple-text dark:text-apple-darkText">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+            <span id="toastMessage">Link copied to clipboard</span>
+        </div>
+    </div>
+
+    <script>
+        const PROJECTS = [
+            {
+                id: 'chess',
+                title: 'Chess',
+                subtitle: 'Grandmaster Strategy & Tactics Board',
+                category: 'games',
+                categoryLabel: 'Games & Wellness',
+                badge: 'EDITOR’S CHOICE',
+                featuredOnDiscover: true,
+                bentoSpan: 'lg:col-span-7',
+                url: 'https://sudhansuuu.github.io/Chess/',
+                icon: 'crown',
+                accentColor: 'from-indigo-600 to-violet-700',
+                pillBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+                image: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=1200&q=85',
+                fallbackGradient: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%)',
+                shortDescription: 'Experience the timeless game of kings in a distraction-free, tactile interface engineered for pure strategic focus.',
+                longDescription: 'Step onto a meticulously crafted digital chessboard built for purists and tacticians alike. With crisp piece iconography, legal move validation, and zero visual clutter, you can analyze openings, practice endgame precision, and enjoy classic match play directly in your browser.',
+                highlights: [
+                    'Clean, high-contrast board geometry for effortless pattern recognition',
+                    'Real-time move validation & intuitive piece selection mechanics',
+                    'Responsive layout tailored for both desktop study and mobile play'
+                ],
+                tags: ['Strategy', 'Board Game', 'Mind Sports', 'Classic']
+            },
+            {
+                id: 'emi-calculator',
+                title: 'EMI Calculator',
+                subtitle: 'Precision Loan & Amortization Planner',
+                category: 'utilities',
+                categoryLabel: 'Utilities',
+                badge: 'ESSENTIAL UTILITY',
+                featuredOnDiscover: true,
+                bentoSpan: 'lg:col-span-5',
+                url: 'https://sudhansuuu.github.io/EMI-Calculator/',
+                icon: 'landmark',
+                accentColor: 'from-blue-600 to-cyan-600',
+                pillBg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+                image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=85',
+                fallbackGradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%)',
+                shortDescription: 'Model monthly installments, interest breakdowns, and total repayment schedules with bank-grade clarity.',
+                longDescription: 'Make informed financial commitments in seconds. The EMI Calculator transforms complex compound-interest formulas into an intuitive interactive workspace—allowing you to adjust principal amounts, interest rates, and loan tenures while immediately visualizing principal-to-interest ratios.',
+                highlights: [
+                    'Instant equated monthly installment (EMI) computation',
+                    'Clear breakdown of principal vs. total interest payable',
+                    'Ideal for home mortgages, auto loans, and personal finance planning'
+                ],
+                tags: ['Finance', 'Loans', 'Calculator', 'Planning']
+            },
+            {
+                id: 'breathing-exercises',
+                title: 'Breathing Exercises',
+                subtitle: 'Guided Mindful Cadence & Calm',
+                category: 'games',
+                categoryLabel: 'Games & Wellness',
+                badge: 'DAILY WELLNESS PICK',
+                featuredOnDiscover: true,
+                bentoSpan: 'lg:col-span-12',
+                url: 'https://sudhansuuu.github.io/breathing-exercises/',
+                icon: 'wind',
+                accentColor: 'from-emerald-500 to-teal-600',
+                pillBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                image: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=85',
+                fallbackGradient: 'linear-gradient(135deg, #064e3b 0%, #047857 50%, #0d9488 100%)',
+                shortDescription: 'Recenter your nervous system through soothing visual pacing and scientifically grounded breathwork rhythms.',
+                longDescription: 'Designed like a serene sanctuary inside your browser, Breathing Exercises guides you through rhythmic inhale, hold, and exhale cycles. Whether you need a 60-second reset between meetings or a deeper mindfulness session, smooth visual cues help lower cognitive stress and restore mental clarity.',
+                highlights: [
+                    'Fluid visual cues synchronized with natural respiratory cadences',
+                    'Calming aesthetic crafted to reduce digital eye strain',
+                    'Instant launch whenever you need a mindful pause during work'
+                ],
+                tags: ['Wellness', 'Mindfulness', 'Health', 'Focus']
+            },
+            {
+                id: 'maze-game',
+                title: 'Maze Game',
+                subtitle: 'Procedural Labyrinth & Spatial Puzzle',
+                category: 'games',
+                categoryLabel: 'Games & Wellness',
+                badge: 'ARCADE PUZZLE',
+                featuredOnDiscover: false,
+                url: 'https://sudhansuuu.github.io/Maze-Game/',
+                icon: 'compass',
+                accentColor: 'from-purple-600 to-pink-600',
+                pillBg: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+                image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=85',
+                fallbackGradient: 'linear-gradient(135deg, #3b0764 0%, #6b21a8 50%, #db2777 100%)',
+                shortDescription: 'Navigate intricate corridors against the clock to test your pathfinding instincts and visual foresight.',
+                longDescription: 'Put your spatial awareness and rapid decision-making to the test. Maze Game challenges you to chart the optimal path through twisting labyrinths with responsive controls, crisp geometry, and rewarding replayability.',
+                highlights: [
+                    'Snappy keyboard and touch navigation controls',
+                    'Sharp geometric rendering for clear path lookahead',
+                    'Engaging cognitive warm-up for problem solvers of all ages'
+                ],
+                tags: ['Puzzle', 'Arcade', 'Spatial', 'Reflex']
+            },
+            {
+                id: 'bookmarklet-generator',
+                title: 'Bookmarklet Generator',
+                subtitle: 'One-Click Browser Automation Studio',
+                category: 'utilities',
+                categoryLabel: 'Utilities',
+                badge: 'DEVELOPER TOOL',
+                featuredOnDiscover: false,
+                url: 'https://sudhansuuu.github.io/Bookmarklet-genrator/',
+                icon: 'code-2',
+                accentColor: 'from-sky-500 to-indigo-600',
+                pillBg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+                image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=85',
+                fallbackGradient: 'linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #4f46e5 100%)',
+                shortDescription: 'Transform raw JavaScript snippets into clean, URI-encoded drag-and-drop browser bookmarklets in one click.',
+                longDescription: 'Supercharge your browser toolbar without installing heavy extensions. Bookmarklet Generator automatically wraps, minifies, and URL-encodes your custom JavaScript code into a ready-to-drag bookmark link so you can automate repetitive web tasks effortlessly.',
+                highlights: [
+                    'Automatic IIFE wrapping and safe URI encoding',
+                    'Instant drag-to-bookmarks-bar link generation',
+                    'Zero server roundtrips—your custom scripts stay 100% private'
+                ],
+                tags: ['Developer', 'JavaScript', 'Automation', 'Productivity']
+            },
+            {
+                id: 'metal-price-calculator',
+                title: 'Metal Price Calculator',
+                subtitle: 'Bullion, Purity & Weight Valuation Engine',
+                category: 'utilities',
+                categoryLabel: 'Utilities',
+                badge: 'COMMODITY TOOL',
+                featuredOnDiscover: false,
+                url: 'https://sudhansuuu.github.io/Metel-price-calculator/',
+                icon: 'gem',
+                accentColor: 'from-amber-500 to-orange-600',
+                pillBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+                image: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=1000&q=85',
+                fallbackGradient: 'linear-gradient(135deg, #78350f 0%, #b45309 50%, #f59e0b 100%)',
+                shortDescription: 'Compute accurate precious and industrial metal valuations across custom weights, purities, and making charges.',
+                longDescription: 'Whether evaluating jewelry purchases, bullion investments, or raw commodity weights, the Metal Price Calculator delivers transparent pricing breakdowns. Easily factor in weight units, purity grades, and custom rate inputs with instantaneous totals.',
+                highlights: [
+                    'Precision valuation by weight and karat/purity grade',
+                    'Transparent itemized breakdown for buyers and jewelers',
+                    'Mobile-friendly interface for quick on-the-spot market checks'
+                ],
+                tags: ['Commodities', 'Gold & Silver', 'Finance', 'Calculator']
+            }
+        ];
+
+        function handleImageError(imgElement, fallbackGradient) {
+            const parent = imgElement.parentElement;
+            if (parent) {
+                parent.style.background = fallbackGradient;
+            }
+            imgElement.style.display = 'none';
+        }
+
+        function formatCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', month: 'short', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('en-US', options).toUpperCase();
+            const label = document.getElementById('currentDateLabel');
+            if (label) {
+                label.textContent = `${dateStr} • FEATURED SHOWCASE`;
+            }
+        }
+
+        function createBentoCardHTML(app, spanClass, isWide) {
+            return `
+                <article
+                    class="apple-card ${spanClass} rounded-3xl overflow-hidden flex flex-col ${isWide ? 'md:flex-row' : ''} justify-between group relative"
+                >
+                    <!-- Media Header / Side -->
+                    <div
+                        class="relative overflow-hidden ${isWide ? 'md:w-1/2 min-h-[240px] md:min-h-[300px]' : 'h-56 sm:h-64'} w-full cursor-pointer"
+                        style="background: ${app.fallbackGradient};"
+                        onclick="openAppSheet('${app.id}')"
+                    >
+                        <img
+                            src="${app.image}"
+                            alt="${app.title}"
+                            loading="lazy"
+                            onerror="handleImageError(this, '${app.fallbackGradient}')"
+                            class="card-media-zoom w-full h-full object-cover object-center"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+
+                        <!-- Top Floating Badge -->
+                        <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-white/90 text-neutral-900 backdrop-blur-md shadow-sm">
+                                ${app.badge}
+                            </span>
+                            <span class="w-9 h-9 rounded-xl bg-black/40 text-white backdrop-blur-md flex items-center justify-center border border-white/15">
+                                <i data-lucide="${app.icon}" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+
+                        <!-- Overlay Category caption -->
+                        <div class="absolute bottom-4 left-4 right-4 text-white">
+                            <span class="text-xs font-medium text-white/80">${app.categoryLabel}</span>
+                            <h3 class="text-2xl font-bold tracking-tight leading-snug">${app.title}</h3>
+                        </div>
+                    </div>
+
+                    <!-- Content Body -->
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between ${isWide ? 'md:w-1/2' : ''}">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-apple-subtext dark:text-apple-darkSubtext mb-1">
+                                ${app.subtitle}
+                            </p>
+                            <p class="text-sm sm:text-base text-apple-text/90 dark:text-apple-darkText/90 leading-relaxed mb-5">
+                                ${app.shortDescription}
+                            </p>
+                            <div class="flex flex-wrap gap-1.5 mb-6">
+                                ${app.tags.map(tag => `
+                                    <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-apple-subtext dark:text-apple-darkSubtext">
+                                        ${tag}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Action Bar -->
+                        <div class="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3">
+                            <button
+                                onclick="openAppSheet('${app.id}')"
+                                class="text-xs sm:text-sm font-semibold text-apple-subtext hover:text-apple-text dark:hover:text-white transition-colors inline-flex items-center gap-1.5"
+                            >
+                                <i data-lucide="info" class="w-4 h-4"></i>
+                                <span>Details</span>
+                            </button>
+
+                            <a
+                                href="${app.url}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="px-5 py-2 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white text-xs sm:text-sm font-semibold tracking-tight transition-all shadow-sm hover:shadow inline-flex items-center gap-1.5"
+                            >
+                                <span>Open App</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderDiscoverBento() {
+            const container = document.getElementById('discover-featured-bento');
+            if (!container) return;
+
+            const layoutPattern = [
+                { span: 'lg:col-span-7', isWide: false },
+                { span: 'lg:col-span-5', isWide: false },
+                { span: 'lg:col-span-12', isWide: true },
+                { span: 'lg:col-span-5', isWide: false },
+                { span: 'lg:col-span-7', isWide: false },
+                { span: 'lg:col-span-12', isWide: true }
+            ];
+
+            container.innerHTML = PROJECTS.map((app, index) => {
+                const config = layoutPattern[index % layoutPattern.length];
+                return createBentoCardHTML(app, config.span, config.isWide);
+            }).join('');
+        }
+
+        function renderCategoryGrid(categoryKey, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const items = PROJECTS.filter(p => p.category === categoryKey);
+            const categoryPattern = [
+                { span: 'lg:col-span-7', isWide: false },
+                { span: 'lg:col-span-5', isWide: false },
+                { span: 'lg:col-span-12', isWide: true }
+            ];
+
+            container.innerHTML = items.map((app, index) => {
+                const config = categoryPattern[index % categoryPattern.length];
+                return createBentoCardHTML(app, config.span, config.isWide);
+            }).join('');
+        }
+
+        let currentView = 'discover';
+
+        function switchView(viewName, updateHash = true) {
+            const validViews = ['discover', 'games', 'utilities'];
+            const targetView = validViews.includes(viewName) ? viewName : 'discover';
+            currentView = targetView;
+
+            // Update section visibility with smooth transitions
+            validViews.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                if (!section) return;
+                if (v === targetView) {
+                    section.classList.add('active-view');
+                } else {
+                    section.classList.remove('active-view');
+                }
+            });
+
+            // Update desktop segmented navigation active state
+            document.querySelectorAll('[data-nav]').forEach(btn => {
+                const isMatch = btn.getAttribute('data-nav') === targetView;
+                if (isMatch) {
+                    btn.className = 'nav-pill px-4 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-white dark:bg-neutral-800 text-apple-text dark:text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-pill px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 text-apple-subtext dark:text-apple-darkSubtext hover:text-apple-text dark:hover:text-white';
+                }
+            });
+
+            // Update mobile bottom navigation active state
+            document.querySelectorAll('[data-nav-mobile]').forEach(btn => {
+                const isMatch = btn.getAttribute('data-nav-mobile') === targetView;
+                if (isMatch) {
+                    btn.className = 'mobile-nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-semibold transition-all bg-apple-blue text-white shadow-sm';
+                } else {
+                    btn.className = 'mobile-nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition-all text-apple-subtext dark:text-apple-darkSubtext';
+                }
+            });
+
+            if (updateHash) {
+                history.replaceState(null, '', `#${targetView}`);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAppSheet(appId) {
+            const app = PROJECTS.find(p => p.id === appId);
+            if (!app) return;
+
+            const modal = document.getElementById('appSheetModal');
+            const content = document.getElementById('appSheetContent');
+            if (!modal || !content) return;
+
+            content.innerHTML = `
+                <!-- Top Hero Banner -->
+                <div class="relative h-56 sm:h-64 w-full overflow-hidden" style="background: ${app.fallbackGradient};">
+                    <img
+                        src="${app.image}"
+                        alt="${app.title}"
+                        onerror="handleImageError(this, '${app.fallbackGradient}')"
+                        class="w-full h-full object-cover"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10"></div>
+
+                    <button
+                        onclick="closeAppSheet()"
+                        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white backdrop-blur-md flex items-center justify-center transition-colors"
+                        aria-label="Close detail sheet"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="absolute bottom-5 left-6 right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${app.accentColor} text-white flex items-center justify-center shadow-lg shrink-0 border border-white/20">
+                                <i data-lucide="${app.icon}" class="w-8 h-8"></i>
+                            </div>
+                            <div class="text-white">
+                                <span class="text-[11px] font-bold uppercase tracking-widest text-white/75 block">${app.categoryLabel}</span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${app.title}</h2>
+                                <p class="text-xs sm:text-sm text-white/85">${app.subtitle}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <button
+                                onclick="copyProjectLink('${app.url}', '${app.title}')"
+                                class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white backdrop-blur-md text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+                            >
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copy Link</span>
+                            </button>
+                            <a
+                                href="${app.url}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="px-6 py-2.5 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white text-xs sm:text-sm font-bold shadow-md transition-all inline-flex items-center gap-1.5"
+                            >
+                                <span>Open App</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sheet Body -->
+                <div class="p-6 sm:p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="md:col-span-2 space-y-4">
+                            <h3 class="text-base font-bold tracking-tight">Overview</h3>
+                            <p class="text-sm sm:text-base text-apple-subtext dark:text-apple-darkSubtext leading-relaxed">
+                                ${app.longDescription}
+                            </p>
+
+                            <h4 class="text-sm font-bold tracking-tight pt-2">Key Capabilities</h4>
+                            <ul class="space-y-2.5">
+                                ${app.highlights.map(item => `
+                                    <li class="flex items-start gap-2.5 text-sm text-apple-text/90 dark:text-apple-darkText/90">
+                                        <div class="w-5 h-5 rounded-full bg-apple-blue/10 text-apple-blue flex items-center justify-center shrink-0 mt-0.5">
+                                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                        </div>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+
+                            <div class="pt-3 flex flex-wrap gap-1.5">
+                                ${app.tags.map(tag => `
+                                    <span class="text-xs font-medium px-3 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-apple-subtext dark:text-apple-darkSubtext">
+                                        ${tag}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Metadata Specs Sidebar -->
+                        <div class="rounded-2xl p-5 bg-black/[0.025] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] space-y-4 h-fit">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-apple-subtext dark:text-apple-darkSubtext">Information</h4>
+                            <div class="space-y-3 text-xs">
+                                <div class="flex justify-between py-1.5 border-b border-black/[0.05] dark:border-white/[0.06]">
+                                    <span class="text-apple-subtext">Category</span>
+                                    <span class="font-semibold">${app.categoryLabel}</span>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-black/[0.05] dark:border-white/[0.06]">
+                                    <span class="text-apple-subtext">Platform</span>
+                                    <span class="font-semibold">Web (HTML5 / JS)</span>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-black/[0.05] dark:border-white/[0.06]">
+                                    <span class="text-apple-subtext">Compatibility</span>
+                                    <span class="font-semibold">Desktop &amp; Mobile</span>
+                                </div>
+                                <div class="pt-1">
+                                    <span class="text-apple-subtext block mb-1.5">Direct Endpoint</span>
+                                    <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="text-apple-blue hover:underline break-all font-mono text-[11px]">
+                                        ${app.url}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAppSheet() {
+            const modal = document.getElementById('appSheetModal');
+            const content = document.getElementById('appSheetContent');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (content) content.innerHTML = '';
+        }
+
+        function openSpotlight() {
+            const modal = document.getElementById('spotlightModal');
+            const input = document.getElementById('spotlightInput');
+            if (!modal || !input) return;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.value = '';
+            handleSpotlightSearch('');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeSpotlight() {
+            const modal = document.getElementById('spotlightModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleSpotlightSearch(query) {
+            const resultsContainer = document.getElementById('spotlightResults');
+            if (!resultsContainer) return;
+
+            const cleanQuery = query.trim().toLowerCase();
+
+            // Keep results hidden until the user actually types a query
+            if (!cleanQuery) {
+                resultsContainer.innerHTML = '';
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            resultsContainer.classList.remove('hidden');
+
+            const filtered = PROJECTS.filter(app => {
+                return (
+                    app.title.toLowerCase().includes(cleanQuery) ||
+                    app.subtitle.toLowerCase().includes(cleanQuery) ||
+                    app.categoryLabel.toLowerCase().includes(cleanQuery) ||
+                    app.tags.some(t => t.toLowerCase().includes(cleanQuery))
+                );
+            });
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="py-10 text-center text-sm text-apple-subtext">
+                        No applications matching "<span class="font-semibold text-apple-text dark:text-white">${query}</span>"
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = filtered.map(app => `
+                <div class="p-3 rounded-2xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] flex items-center justify-between gap-3 transition-colors">
+                    <div
+                        onclick="closeSpotlight(); openAppSheet('${app.id}')"
+                        class="flex items-center gap-3.5 min-w-0 flex-1 cursor-pointer"
+                    >
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${app.accentColor} text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="${app.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold truncate">${app.title}</h4>
+                            <p class="text-xs text-apple-subtext dark:text-apple-darkSubtext truncate">${app.subtitle} • ${app.categoryLabel}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button
+                            onclick="closeSpotlight(); openAppSheet('${app.id}')"
+                            class="px-3 py-1.5 rounded-full text-xs font-medium bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.1] transition-colors"
+                        >
+                            Details
+                        </button>
+                        <a
+                            href="${app.url}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-apple-blue text-white hover:bg-apple-blueHover transition-colors"
+                        >
+                            Launch ↗
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function copyProjectLink(url, title) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${title} link copied to clipboard`);
+            } catch (err) {
+                showToast(`URL: ${url}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const msgEl = document.getElementById('toastMessage');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2600);
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            try {
+                localStorage.setItem('apple_hub_theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        function initTheme() {
+            try {
+                const saved = localStorage.getItem('apple_hub_theme');
+                if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        }
+
+        // Global keyboard shortcuts (Cmd/Ctrl+K or '/' for Spotlight, Esc to close modals)
+        window.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openSpotlight();
+            } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                openSpotlight();
+            } else if (e.key === 'Escape') {
+                closeSpotlight();
+                closeAppSheet();
+            }
+        });
+
+        // Handle browser back/forward hash changes
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '');
+            if (hash) {
+                switchView(hash, false);
+            }
+        });
+
+        window.onload = function () {
+            initTheme();
+            formatCurrentDate();
+            renderDiscoverBento();
+            renderCategoryGrid('games', 'games-grid');
+            renderCategoryGrid('utilities', 'utilities-grid');
+
+            const initialHash = window.location.hash.replace('#', '') || 'discover';
+            switchView(initialHash, false);
+
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
